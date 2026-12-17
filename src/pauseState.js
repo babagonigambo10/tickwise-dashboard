@@ -1,6 +1,7 @@
-export function isPaused(row, now = Date.now()) {
-  if (!row || !row.paused) return false
-  return !row.paused_until || Date.parse(row.paused_until) > now
+// The database flag is the authority. An expired timer stays paused until the
+// orchestrator confirms every tracked order is closed and clears it.
+export function isPaused(row) {
+  return Boolean(row?.paused)
 }
 
 // What a signed-in user sees. A client with an unconfirmed order keeps the

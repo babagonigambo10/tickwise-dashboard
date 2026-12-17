@@ -19,6 +19,7 @@ export default function Founder({ brand }) {
   const [minutes, setMinutes] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
 
   const load = () => call().then((d) => { setData(d); setError('') }).catch((e) => setError(e.message))
   useEffect(() => {
@@ -30,7 +31,12 @@ export default function Founder({ brand }) {
   async function act(action) {
     setBusy(true)
     try {
-      await call({ action, minutes: action === 'resume' ? undefined : minutes })
+      setNotice('')
+      const out = await call({ action, minutes: action === 'resume' ? undefined : minutes })
+      if (action === 'resume') {
+        setNotice(out.serviceUp ? 'Resumed. The trading service is responding.'
+          : 'Resumed, but the trading service did not respond. Check it now.')
+      }
       await load()
     } catch (e) {
       setError(e.message)
@@ -41,6 +47,7 @@ export default function Founder({ brand }) {
 
   const paused = data && isPaused(data.state)
   const until = data?.state.paused_until
+  const overdue = paused && until && Date.parse(until) <= Date.now()
 
   return (
     <main className="max-w-5xl mx-auto px-4 py-6 space-y-8">
@@ -52,6 +59,12 @@ export default function Founder({ brand }) {
             <h2 className="font-display text-lg">
               {paused ? (until ? `Paused until ${new Date(until).toLocaleString()}` : 'Paused until you resume') : 'Running'}
             </h2>
+            {overdue && (
+              <p className="text-ember text-sm" role="alert">
+                The expected time has passed. Still paused until every order is confirmed closed, or you resume.
+              </p>
+            )}
+            {notice && <p className="text-sm" role="status">{notice}</p>}
             <input className="input" inputMode="numeric" value={minutes}
               onChange={(e) => setMinutes(e.target.value)}
               placeholder="Minutes (leave empty to pause until resumed)" />

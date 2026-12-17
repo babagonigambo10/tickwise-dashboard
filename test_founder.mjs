@@ -38,7 +38,14 @@ assert.equal((await send('boss', 'POST', { action: 'pause', minutes: 10 })).code
 const first = Date.parse(state.paused_until)
 assert.equal((await send('boss', 'POST', { action: 'extend', minutes: 5 })).code, 200)
 assert.equal(Date.parse(state.paused_until) - first, 300000)
-assert.equal((await send('boss', 'POST', { action: 'resume' })).code, 200)
+// An overdue pause can still be extended, from now rather than the old time.
+state.paused_until = new Date(Date.now() - 60000).toISOString()
+assert.equal(isPaused(state), true)
+assert.equal((await send('boss', 'POST', { action: 'extend', minutes: 5 })).code, 200)
+assert.ok(Date.parse(state.paused_until) > Date.now() + 290000)
+const resumed = await send('boss', 'POST', { action: 'resume' })
+assert.equal(resumed.code, 200)
+assert.equal(resumed.body.serviceUp, false) // no ORCHESTRATOR_URL in this test
 assert.equal(isPaused(state), false)
 assert.equal((await send('boss')).body.attention[0].client, 'client@example.com')
 assert.equal(viewFor({ founder: false, paused: true, unresolved: false }), 'paused')

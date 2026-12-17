@@ -16,15 +16,20 @@ export default async function handler(req, res) {
   const { config_id } = req.body || {}
   if (!config_id) return res.status(400).json({ detail: 'Missing config_id' })
 
-  const orchestratorRes = await fetch(`${process.env.ORCHESTRATOR_URL}/internal/start`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-internal-token': process.env.INTERNAL_API_TOKEN,
-    },
-    body: JSON.stringify({ user_id: userId, config_id }),
-  })
+  try {
+    const orchestratorRes = await fetch(`${process.env.ORCHESTRATOR_URL}/internal/start`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-internal-token': process.env.INTERNAL_API_TOKEN,
+      },
+      body: JSON.stringify({ user_id: userId, config_id }),
+    })
 
-  const body = await orchestratorRes.json().catch(() => ({}))
-  return res.status(orchestratorRes.status).json(body)
+    const body = await orchestratorRes.json().catch(() => ({}))
+    return res.status(orchestratorRes.status).json(body)
+  } catch (e) {
+    console.error(e.message)
+    return res.status(502).json({ detail: 'Something went wrong. Check your exchange account.' })
+  }
 }

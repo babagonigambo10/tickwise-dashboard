@@ -34,6 +34,7 @@ export default async function handler(req, res) {
     }
     return res.status(200).json(body)
   } catch (e) {
-    return res.status(502).json({ detail: `Could not reach the orchestrator: ${e.message}` })
+    console.error(e.message)
+    return res.status(502).json({ detail: 'Something went wrong. Check your exchange account.' })
   }
 }

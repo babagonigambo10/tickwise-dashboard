@@ -13,15 +13,20 @@ export default async function handler(req, res) {
   if (authError || !userData?.user) return res.status(401).json({ detail: 'Unauthorized' })
   const userId = userData.user.id
 
-  const orchestratorRes = await fetch(`${process.env.ORCHESTRATOR_URL}/internal/stop`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-internal-token': process.env.INTERNAL_API_TOKEN,
-    },
-    body: JSON.stringify({ user_id: userId }),
-  })
+  try {
+    const orchestratorRes = await fetch(`${process.env.ORCHESTRATOR_URL}/internal/stop`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-internal-token': process.env.INTERNAL_API_TOKEN,
+      },
+      body: JSON.stringify({ user_id: userId }),
+    })
 
-  const body = await orchestratorRes.json().catch(() => ({}))
-  return res.status(orchestratorRes.status).json(body)
+    const body = await orchestratorRes.json().catch(() => ({}))
+    return res.status(orchestratorRes.status).json(body)
+  } catch (e) {
+    console.error(e.message)
+    return res.status(502).json({ detail: 'Something went wrong. Check your exchange account.' })
+  }
 }

@@ -2,6 +2,16 @@ import { createClient } from '@supabase/supabase-js'
 
 const MAX_MINUTES = 7 * 24 * 60
 
+async function serviceUp(env) {
+  if (!env.ORCHESTRATOR_URL) return false
+  try {
+    const res = await fetch(`${env.ORCHESTRATOR_URL}/health`, { signal: AbortSignal.timeout(8000) })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 export function makeHandler(admin, env) {
   return async function handler(req, res) {
     res.setHeader?.('Cache-Control', 'no-store')
@@ -29,15 +39,16 @@ export function makeHandler(admin, env) {
       if (action === 'pause') next = { paused: true, paused_until: timed ? later(Date.now()) : null }
       else if (action === 'resume') next = { paused: false, paused_until: null }
       else if (action === 'extend') {
-        if (!timed || !current.data.paused || !until || until <= Date.now()) {
+        if (!timed || !current.data.paused || !until) {
           return res.status(409).json({ detail: 'Only an active timed pause can be extended' })
         }
-        next = { paused: true, paused_until: later(until) }
+        next = { paused: true, paused_until: later(Math.max(until, Date.now())) }
       } else return res.status(400).json({ detail: 'Unknown action' })
 
       const saved = await admin.from('system_state').update(next).eq('id', 1)
       if (saved.error) return res.status(503).json({ detail: 'Could not save pause state' })
-      return res.status(200).json({ state: next })
+      if (action !== 'resume') return res.status(200).json({ state: next })
+      return res.status(200).json({ state: next, serviceUp: await serviceUp(env) })
     }
 
     const coins = await admin.from('traded_coins').select('symbol,exchange,name,networks,first_seen')
