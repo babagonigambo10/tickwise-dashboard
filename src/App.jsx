@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
+import PauseGate from './PauseGate'
 
 const DEFAULT_CONFIG = {
   exchange: 'mexc',
@@ -59,7 +60,11 @@ export default function App() {
     return <CenterScreen><Pulse label="Loading" /></CenterScreen>
   }
 
-  return session ? <Dashboard session={session} /> : <AuthScreen />
+  return session ? (
+    <PauseGate key={session.user.id} session={session} brand={<Wordmark />}>
+      <Dashboard session={session} />
+    </PauseGate>
+  ) : <AuthScreen />
 }
 
 // ---------------------------------------------------------------
