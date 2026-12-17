@@ -81,7 +81,7 @@ export default function Founder({ brand }) {
             <p className="text-mute text-sm">Includes orders of bots that are running now.</p>
             {data.attention.length === 0 && <p className="text-mute">None</p>}
             {data.attention.map((o, i) => (
-              <p key={i} className="font-mono text-sm break-all">{o.client} | {o.symbol} | {o.exchange} | {o.state}</p>
+              <p key={i} className="font-mono text-sm break-words">{o.client} | {o.symbol} | {o.exchange} | {o.state}</p>
             ))}
           </section>
 
