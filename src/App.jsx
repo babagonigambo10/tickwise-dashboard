@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabaseClient'
-import PauseGate from './PauseGate'
+import FounderGate from './FounderGate'
 
 const DEFAULT_CONFIG = {
   exchange: 'mexc',
@@ -61,9 +61,9 @@ export default function App() {
   }
 
   return session ? (
-    <PauseGate key={session.user.id} session={session} brand={<Wordmark />}>
+    <FounderGate key={session.user.id} session={session} brand={<Wordmark />}>
       <Dashboard session={session} />
-    </PauseGate>
+    </FounderGate>
   ) : <AuthScreen />
 }
 
@@ -145,11 +145,11 @@ function Dashboard({ session }) {
       const res = await fetch(`/api/check-credentials?exchange=${encodeURIComponent(exchange)}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       })
-      if (!res.ok) return null
+      if (!res.ok) return false
       const body = await res.json().catch(() => ({}))
       return !!body.hasCreds
     } catch {
-      return null
+      return false
     }
   }
 
@@ -716,12 +716,12 @@ function ControlPanel({ userId, config, setConfig, hasCreds, sessionRow, setSess
             New session
           </button>
         )}
-        {hasCreds !== false && (
+        {hasCreds && (
           <button onClick={killOrders} disabled={killing} className="btn-stop">
             {killing ? 'Cancelling on exchange…' : 'Cancel all orders on exchange'}
           </button>
         )}
-        {hasCreds === false && (
+        {!hasCreds && (
           <span className="text-sm text-ember font-mono">Add API credentials to enable trading</span>
         )}
       </div>

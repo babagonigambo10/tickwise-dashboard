@@ -1,7 +1,7 @@
 {
   "git": {
     "deploymentEnabled": {
-      "feature/founder-pause": false
+      "rollback/coins-only": false
     }
   }
 }
